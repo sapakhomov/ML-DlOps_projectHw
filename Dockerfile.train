@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MODEL_DIR=/models
+
+WORKDIR /app
+COPY requirements-train.txt .
+RUN pip install -r requirements-train.txt
+
+COPY src/ ./src/
+
+# S3-ключи в образ не попадают: передаются через переменные окружения при запуске
+CMD ["python", "-m", "src.train"]

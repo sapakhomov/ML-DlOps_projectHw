@@ -1,0 +1,40 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.train
+    environment:
+      # значения берутся из .env / окружения хоста, в файле их нет
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Задайте AWS_ACCESS_KEY_ID в .env}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Задайте AWS_SECRET_ACCESS_KEY в .env}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-https://storage.yandexcloud.net}
+      S3_BUCKET: ${S3_BUCKET:-mlops26-course-bucket}
+      S3_KEY: ${S3_KEY:-prepared/listings.csv}
+      TARGET_COLUMN: ${TARGET_COLUMN:-price}
+      MODEL_DIR: /models
+    volumes:
+      - model_data:/models
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment:
+      MODEL_DIR: /models
+    volumes:
+      - model_data:/models:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      train:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  model_data:
