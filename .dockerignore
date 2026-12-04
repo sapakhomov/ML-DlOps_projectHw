@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.venv
+__pycache__
+*.pyc
+notebooks
+models
+data
+*.csv
+*.pkl
+README.md
