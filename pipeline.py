@@ -10,7 +10,8 @@ from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 
 
 def build_pipeline(task: str, numeric: list[str], categorical: list[str],
-                   log_target: bool = False, random_state: int = 42) -> Pipeline:
+                   log_target: bool = False, random_state: int = 42,
+                   max_iter: int = 300, learning_rate: float = 0.08) -> Pipeline:
     """Pipeline = ColumnTransformer (числа / категории) -> градиентный бустинг.
 
     Все обучаемые шаги (медианы, масштаб, словари категорий) настраиваются
@@ -33,10 +34,17 @@ def build_pipeline(task: str, numeric: list[str], categorical: list[str],
     # порядок столбцов после ColumnTransformer: сначала числовые, затем категориальные
     cat_idx = list(range(len(numeric), len(numeric) + len(categorical))) or None
 
-    params = dict(categorical_features=cat_idx, max_iter=300, learning_rate=0.08,
-                  early_stopping=True, random_state=random_state)
+    params = dict(
+        categorical_features=cat_idx,
+        max_iter=max_iter,
+        learning_rate=learning_rate,
+        early_stopping=True,
+        random_state=random_state
+    )
+
     if task == "regression":
         model = HistGradientBoostingRegressor(**params)
+
         if log_target:  # для скошенных неотрицательных целей (цены) учимся на log1p
             model = TransformedTargetRegressor(regressor=model, func=np.log1p, inverse_func=np.expm1)
     else:
