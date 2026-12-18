@@ -339,7 +339,7 @@ streamlit run app.py
 - `feature/streamlit` — `app.py`, `requirements-streamlit.txt`.
 
 После merge всех веток проверьте, что в `main` есть все перечисленные файлы, CI проходит успешно, а README содержит команды запуска.
-ing README.md…]()
+
 
 
 [README.md](https://github.com/user-attachments/files/36564593/README.md)
